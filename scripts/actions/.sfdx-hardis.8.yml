@@ -1,0 +1,28 @@
+commandsPreDeploy:
+  - id: a47145fb-d22a-400a-9cb8-1f87a32802cc
+    label: Set Email Deliverability to All Email
+    type: manual
+    parameters:
+      instructions: |-
+        1. In Setup, type Deliverability in Quick Find and open Deliverability.
+        2. Under Access to Send Email, set Access level to All email.
+        3. Click Save.
+        4. Check that the page now shows All email.
+    context: all
+commandsPostDeploy:
+  - id: 5ab2b86d-9b90-4527-8a94-5ac49062c186
+    label: Load crew capacity reference data
+    type: data
+    parameters:
+      sfdmuProject: HeliosCrewRefData
+    context: process-deployment-only
+    runOnlyOnceByOrg: true
+  - id: 45454a55-de4f-43ce-87b6-4b7279fea1b1
+    label: Schedule the nightly crew capacity recalculation
+    type: schedule-batch
+    parameters:
+      className: CrewCapacityBatch
+      cronExpression: "0 0 2 * * ?"
+      jobName: Helios crew capacity nightly
+    context: process-deployment-only
+    runOnlyOnceByOrg: true
