@@ -50,21 +50,25 @@ public with sharing class InstallationScheduler {
         ];
     }
 
-    // Lab 2.5 first version: one query per installation (PMD will flag this)
+    // One query for all installations, latest arrival per installation in a map
     public static List<Id> schedulableOn(List<Id> installationIds, Date wanted) {
+        Map<Id, Date> latestArrival = new Map<Id, Date>();
+        for (Panel_Batch__c batch : [
+            SELECT Installation__c, Arrival_Date__c
+            FROM Panel_Batch__c
+            WHERE Installation__c IN :installationIds
+            AND Arrival_Date__c != null
+        ]) {
+            Date current = latestArrival.get(batch.Installation__c);
+            if (current == null || batch.Arrival_Date__c > current) {
+                latestArrival.put(batch.Installation__c, batch.Arrival_Date__c);
+            }
+        }
         List<Id> result = new List<Id>();
         for (Id installationId : installationIds) {
-            for (Panel_Batch__c batch : [
-                SELECT Arrival_Date__c
-                FROM Panel_Batch__c
-                WHERE Installation__c = :installationId
-                AND Arrival_Date__c != null
-                ORDER BY Arrival_Date__c DESC
-                LIMIT 1
-            ]) {
-                if (batch.Arrival_Date__c.addDays(PREPARATION_DAYS) <= wanted) {
-                    result.add(installationId);
-                }
+            Date arrival = latestArrival.get(installationId);
+            if (arrival != null && arrival.addDays(PREPARATION_DAYS) <= wanted) {
+                result.add(installationId);
             }
         }
         return result;

@@ -62,4 +62,26 @@ private class InstallationSchedulerTest {
         Test.stopTest();
         System.assert(!ready.isEmpty(), 'The planned installation should be listed');
     }
-}
+
+    @isTest
+    static void schedulableOnWaitsForPanelsAndTheBuffer() {
+        Installation__c inst = [SELECT Id FROM Installation__c WHERE External_Id__c = 'TEST-INST-001'];
+        List<Id> ids = new List<Id>{ inst.Id };
+        Date ready = Date.today().addDays(10 + InstallationScheduler.PREPARATION_DAYS);
+        Test.startTest();
+        List<Id> tooEarly = InstallationScheduler.schedulableOn(ids, Date.today().addDays(5));
+        List<Id> onTime = InstallationScheduler.schedulableOn(ids, ready);
+        Test.stopTest();
+        System.assert(tooEarly.isEmpty(), 'Before the panels arrive the installation cannot be scheduled');
+        System.assertEquals(1, onTime.size(), 'After arrival plus the buffer it can be scheduled');
+    }
+
+    @isTest
+    static void schedulableOnNeverReturnsInstallationsWithoutPanels() {
+        Installation__c lonely = new Installation__c(Status__c = 'Planned', Crew_Size__c = 2, External_Id__c = 'TEST-INST-003');
+        insert lonely;
+        Test.startTest();
+        List<Id> result = InstallationScheduler.schedulableOn(new List<Id>{ lonely.Id }, Date.today().addDays(365));
+        Test.stopTest();
+        System.assert(result.isEmpty(), 'An installation with no panel batch is never schedulable');
+    }}
