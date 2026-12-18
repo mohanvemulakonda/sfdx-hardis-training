@@ -49,4 +49,23 @@ public with sharing class InstallationScheduler {
             LIMIT 200
         ];
     }
-}
+
+    // Lab 2.5 first version: one query per installation (PMD will flag this)
+    public static List<Id> schedulableOn(List<Id> installationIds, Date wanted) {
+        List<Id> result = new List<Id>();
+        for (Id installationId : installationIds) {
+            for (Panel_Batch__c batch : [
+                SELECT Arrival_Date__c
+                FROM Panel_Batch__c
+                WHERE Installation__c = :installationId
+                AND Arrival_Date__c != null
+                ORDER BY Arrival_Date__c DESC
+                LIMIT 1
+            ]) {
+                if (batch.Arrival_Date__c.addDays(PREPARATION_DAYS) <= wanted) {
+                    result.add(installationId);
+                }
+            }
+        }
+        return result;
+    }}
