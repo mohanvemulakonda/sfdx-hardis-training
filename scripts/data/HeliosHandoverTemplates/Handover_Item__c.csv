@@ -1,0 +1,11 @@
+External_Id__c,Label__c,Sequence__c,Is_Template__c
+HANDOVER-TPL-01,Panels fixed and torqued,10,true
+HANDOVER-TPL-02,Inverter installed and labelled,20,true
+HANDOVER-TPL-03,Cables routed and secured,30,true
+HANDOVER-TPL-04,Roof penetrations sealed,40,true
+HANDOVER-TPL-05,Earthing and bonding checked,50,true
+HANDOVER-TPL-06,System commissioned and producing,60,true
+HANDOVER-TPL-07,Monitoring app connected,70,true
+HANDOVER-TPL-08,Site cleaned and waste removed,80,true
+HANDOVER-TPL-09,Customer walkthrough done,90,true
+HANDOVER-TPL-10,Handover documents signed,100,true

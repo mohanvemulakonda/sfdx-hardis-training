@@ -88,6 +88,8 @@ dataPackages:
     importInScratchOrgs: false
   - dataPath: scripts/data/HeliosCrewRefData
     importInScratchOrgs: false
+  - dataPath: scripts/data/HeliosHandoverTemplates
+    importInScratchOrgs: false
 
 # --- The Training menu ----------------------------------------------------
 # Rendered by the VS Code extension as cards on the Welcome page and as menus
